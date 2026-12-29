@@ -6,22 +6,32 @@
 .guide{display:flex;align-items:center;gap:13px;margin:14px auto;background:#dff3ed;padding:14px 16px;border:1px solid #aeddd1;border-radius:14px;color:#103d47}
 .guide p{font-size:13px;margin-top:3px}.guide a{text-decoration:none}.open{background:#006763;color:white;padding:12px 16px;border-radius:10px;white-space:nowrap}.guide div{flex:1}.guide svg{width:36px;flex-shrink:0}
 @media(max-width:650px){.guide{flex-wrap:wrap;gap:9px}.guide .open{width:100%;text-align:center}.guide svg{width:27px}}
+#units{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;background:#fff;border:1px solid #dae5e5;padding:12px 16px;border-radius:14px;margin:14px 0}
+#units label{font-size:13px;font-weight:650;display:flex;align-items:center;gap:7px}
+#units select{padding:8px;color:#005e62}#units strong{font-size:14px}
+.plot svg{cursor:crosshair;touch-action:pan-y}
+@media(max-width:650px){#units{display:grid;grid-template-columns:1fr 1fr;gap:10px}#units label{flex-direction:column;align-items:start;gap:3px}#units strong{grid-column:1/-1}#units select{width:100%;font-size:16px}}
 </style>
-<header><div class="wrap bar"><div><div class=logo>SHORELINE &nbsp; / &nbsp; WESTERN AUSTRALIA</div><h1>Perth fishing outlook</h1><p>14 shore locations &nbsp;·&nbsp; 5 days &nbsp;·&nbsp; Hourly in AWST</p><p id=status role=status>Fetching coastal forecasts…</p></div><button id=refresh onclick="load()">↻ Refresh data</button></div></header>
+<header><div class="wrap bar"><div><div class=logo>SHORELINE 1.1 &nbsp; / &nbsp; WESTERN AUSTRALIA</div><h1>Perth fishing outlook</h1><p>14 shore locations &nbsp;·&nbsp; 5 days &nbsp;·&nbsp; Hourly in AWST</p><p id=status role=status>Fetching coastal forecasts…</p></div><button id=refresh onclick="load()">↻ Refresh data</button></div></header>
 <main><aside class="guide"><svg viewBox="0 0 36 32" fill="none" stroke="#006763" stroke-width="2" aria-hidden="true"><path d="M18 7 Q11 2 2 4V27 Q11 25 18 30 Q25 25 34 27V4 Q25 2 18 7V30"/><path d="M6 11L14 13M6 17L14 19M22 13L30 11M22 19L30 17"/></svg><div><strong>Family shore fishing · Perth to Lancelin</strong><p>24 pages · Locations, rigs, fish ID, blowfish tips and a catch diary. <a href="./Mindarie_Shore_Fishing.pdf" download>Save PDF ↓</a></p></div><a class="open" href="./Mindarie_Shore_Fishing.pdf" target="_blank" rel="noopener">Open fishing guide ↗</a></aside><div class=alert><b>Check marine warnings before leaving.</b> These are regional model estimates. Even a light wind can coincide with dangerous waves. No automatic warning or access checks. With children, avoid exposed rocks and breakwaters. &nbsp; <a href="https://www.bom.gov.au/wa/forecasts/perth-waters.shtml" target=_blank>Perth Local Waters ↗</a> · <a href="https://www.bom.gov.au/wa/forecasts/lancelin-coast.shtml" target=_blank>Lancelin Coast ↗</a></div>
 <noscript>Open this file in a browser with JavaScript enabled.</noscript><div id=error role=alert></div>
 <div id=out hidden>
-<nav class=nav><a href="#compare">Current hour</a><a href="#forecast">Hourly outlook</a><a href="#detail">Charts</a><a href="#data">Source values</a><a href="#method">How it works</a></nav>
+<div id=units><strong>Display units</strong>
+<label>Wind &amp; gusts<select id=wind><option value=kn>Knots</option><option>km/h</option><option>m/s</option></select></label>
+<label>Waves &amp; level<select id=height><option value=m>Metres</option><option value=ft>Feet</option></select></label>
+<label>Rain<select id=rain><option>mm</option><option>in</option></select></label>
+<label>Temperature<select id=temp><option>°C</option><option>°F</option></select></label>
+</div><nav class=nav><a href="#compare">Current hour</a><a href="#forecast">Hourly outlook</a><a href="#detail">Charts</a><a href="#data">Source values</a><a href="#method">How it works</a></nav>
 <section id=compare><div class=bar><h2 id=now></h2><select aria-label="Coast filter" id=region onchange="draw()"><option value="">Whole coast</option><option>NOR</option><option>SOR</option></select></div><p class=sub>North to south · Select a place for its charts. Two-hour windows start on the next full hour or later, within 48 hours.</p><div class=tip id=shortlist></div><div class=scroll id=summary></div></section>
-<section id=forecast><div class=bar><h2>All 24 hours</h2><select id=metric aria-label="Heatmap measure" onchange="draw()"><option value="fit">Shore conditions</option><option value="wind_speed_10m">Wind · kn</option><option value="wind_gusts_10m">Gust · kn</option><option value="wave_height">Waves · m</option><option value="precipitation_probability">Rain chance · %</option><option value="sea_level_height_msl">Sea level · m</option></select></div><div class=days id=dates></div><p class=sub>Pick an hour to inspect it below. Earlier hours are model values, not recorded observations. Scroll sideways on small screens.</p><div id=key class=legend></div><div class=scroll id=heat></div></section>
-<section id=detail><div class=bar><h2 id=site></h2><select id=spot aria-label="Chart location" onchange="loc=+this.value;draw()"></select></div><p class=sub id=sun></p><div id=cards class=tip></div><div class=plots id=charts></div><div id=tactic></div></section>
-<section id=data><div class=bar><h2>Hourly source values</h2><button onclick="download()">Export all 1,680 rows · CSV</button></div><div class=sub id=grid></div><div class="scroll inputs" id=raw></div><div id=links class=links></div></section>
+<section id=forecast><div class=bar><h2>All 24 hours</h2><select id=metric aria-label="Heatmap measure" onchange="draw()"><option value="fit">Shore conditions</option><option value="wind_speed_10m">Wind · kn</option><option value="wind_gusts_10m">Gust · kn</option><option value="wave_height">Waves · m</option><option value="precipitation">Rain · mm</option><option value="precipitation_probability">Rain chance · %</option><option value="sea_level_height_msl">Sea level · m</option></select></div><div class=days id=dates></div><p class=sub>Pick an hour to inspect it below. Earlier hours are model values, not recorded observations. Scroll sideways on small screens.</p><div id=key class=legend></div><div class=scroll id=heat></div></section>
+<section id=detail><div class=bar><h2 id=site></h2><select id=spot aria-label="Chart location" onchange="loc=+this.value;draw()"></select></div><p class=sub id=sun></p><div id=cards class=tip></div><p class=sub style="margin-top:12px">Tap a chart to inspect an hour. A flat zero line means none forecast. Gaps indicate missing values.</p><div class=plots id=charts></div><div id=tactic></div></section>
+<section id=data><div class=bar><h2>Hourly values in selected units</h2><button onclick="download()">Export all 1,680 rows · CSV</button></div><div class=sub id=grid></div><div class="scroll inputs" id=raw></div><div id=links class=links></div></section>
 <section id=method><h2>How to read the outlook</h2><div class=method>
 <p><b>What it measures.</b> This compares the effort of light shore fishing with family gear. The ratings are planning rules, not verified safety limits, catch probabilities or reports of fish biting. The current row uses this hour’s model point. Adjacent sites may share cells. Shelter, surf, weed, rips, visibility and access require a local check.</p>
 <p><b>Rules in order.</b> Missing essential values → unknown. Thunderstorm code ≥95, wind ≥18 kn, gust ≥25 kn, significant waves ≥1.5 m or precipitation ≥3 mm → avoid. Outside a full sunrise-to-sunset hour → dark or twilight. Otherwise wind ≥12 kn, gust ≥18 kn, waves ≥1 m, swell period ≥12 s or precipitation ≥0.5 mm → mixed. Remaining hours → lighter. Night hazards still show avoid. The thresholds are deliberately conservative choices for this guide.</p>
 <p><b>Next two-hour window.</b> Require two consecutive lighter hours plus a daylight finish. Rank by the mean of wind ÷ 12 + gust ÷ 18 + waves ÷ 1 + precipitation ÷ 0.5, lowest first. Break ties by earlier time. Sites are not independent predictions. A blank window means none qualified with available data. The shortlist is not clearance to fish.</p>
 <p><b>Sea level.</b> The hourly difference to the next sample is labelled rising or falling beyond ±0.01 m, otherwise steady. Values include tides and other sea-level effects relative to global mean sea level, not local chart datum. Nearshore accuracy is limited. Never use for navigation or predicting when rocks are exposed. <a href="https://www.bom.gov.au/australia/tides/">Official tide predictions ↗</a></p>
-<p><b>Units.</b> Wind at 10 m, gusts in knots, air temperature at 2 m, pressure at mean sea level. Directions are where wind or waves come from. Waves are combined significant height, not maximum wave or run-up. Rain and gusts describe the preceding hour at the timestamp. Hourly spacing can include interpolation from coarser model steps.</p>
+<p><b>Units.</b> Tables, charts and CSV use your selected units. The JSON snapshot and rating calculations retain original units. Wind at 10 m, gusts originally in knots, air temperature at 2 m, pressure at mean sea level. Directions are where wind or waves come from. Waves are combined significant height, not maximum wave or run-up. Rain and gusts describe the preceding hour at the timestamp. Hourly spacing can include interpolation from coarser model steps.</p>
 <p><b>Before fishing.</b> Check <a href="https://rules.fish.wa.gov.au/">WA rules</a>, local signs, closures and marine zones. Use a legal dry beach or railed platform. The habitat tips are guide-based ideas, independent of the numerical rating. Neither public feed measures fish abundance.</p></div></section></div>
 <footer class=sub>Weather and ocean data via <a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://open-meteo.com/en/docs">Weather models</a> · <a href="https://open-meteo.com/en/docs/marine-weather-api">Marine models</a> including ECMWF, DWD and Copernicus Marine / Météo-France · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Local transformations and ratings by Shoreline. Personal, non-commercial use.</footer></main>
 <script>
@@ -29,6 +39,24 @@ const P=[["Lancelin Bay", -31.019, 115.327, "NOR", "Seagrass & sand"], ["Guilder
 let data,days,hour,day,loc=5,nowIndex,stamp,windows=[],live=false,loading=false
 const cols={wind_speed_10m:'Wind kn',wind_direction_10m:'From °',wind_gusts_10m:'Gust kn',wave_height:'Waves m',wave_period:'Period s',wave_direction:'From °',swell_wave_height:'Swell m',swell_wave_period:'Swell s',sea_level_height_msl:'Level m',sea_surface_temperature:'Sea °C',temperature_2m:'Air °C',precipitation:'Rain mm',precipitation_probability:'Chance %',cloud_cover:'Cloud %',pressure_msl:'hPa',weather_code:'WMO',is_day:'Day'}
 const names=['Unknown','Avoid','Mixed','Lighter','Dark / twilight'],symbols=['–','×','M','L','◐']
+const group={wind_speed_10m:'wind',wind_gusts_10m:'wind',wave_height:'height',swell_wave_height:'height',sea_level_height_msl:'height',temperature_2m:'temp',sea_surface_temperature:'temp',precipitation:'rain'}
+const u={},storage='shoreline.units.v1',factor={kn:1,'km/h':1.852,'m/s':1.852/3.6,m:1,ft:1/.3048,mm:1,in:1/25.4}
+let saved={}
+try{saved=JSON.parse(localStorage.getItem(storage))||{}}catch{}
+for(const id of new Set(Object.values(group))){
+ const el=$(id)
+ if([...el.options].some(o=>o.value===saved[id]))el.value=saved[id]
+ u[id]=el.value
+ el.onchange=()=>{u[id]=el.value;try{localStorage.setItem(storage,JSON.stringify(u))}catch{}draw()}
+}
+function convert(k,v){
+ if(!ok(v)||!group[k])return v
+ let unit=u[group[k]]
+ return unit==='°F'?v*1.8+32:unit==='°C'?v:v*factor[unit]
+}
+function digits(k){return group[k]==='height'?2:k==='precipitation'?(u.rain==='in'?3:2):k==='precipitation_probability'?0:1}
+function display(k,v){return fmt(convert(k,v),digits(k))}
+function heading(k){return group[k]?cols[k].split(' ')[0]+' '+u[group[k]]:cols[k]}
 function assess(r){
 let w=r.wind_speed_10m,g=r.wind_gusts_10m,h=r.wave_height,s=r.swell_wave_period,p=r.precipitation,b=r.weather_code,t=r.time.slice(11),end=pad(+t.slice(0,2)+1)+':00'
 if(![w,g,h,s,p,b].every(ok)||!r.rise||!r.set)return [0,'Incomplete forecast']
@@ -56,14 +84,15 @@ $('out').hidden=false;draw()
 const chip=r=>`<span class="chip g${r.fit}" title="${r.why}">${names[r.fit]}</span>`,button=i=>`<button class=name onclick="selectSite(${i})">${P[i][0]}</button>`,line=(list,tag='td',cl='')=>`<tr class="${cl}">`+list.map(v=>`<${tag}>${v}</${tag}>`).join('')+'</tr>',table=(keys,rows)=>'<table><thead>'+line(keys,'th')+'</thead><tbody>'+rows.join('')+'</tbody></table>'
 function selectSite(i,j=null){loc=i;if(j!=null){day=Math.floor(j/24);hour=j%24}draw();$('detail').scrollIntoView()}
 function draw(){
+for(const opt of $('metric').options)if(group[opt.value])opt.textContent=heading(opt.value)
 let ids=P.map((_,i)=>i).filter(i=>!$('region').value||P[i][3]===$('region').value)
 if(!ids.includes(loc))loc=ids[0]
 $('spot').innerHTML=ids.map(i=>`<option value="${i}">${P[i][0]}</option>`).join('');$('spot').value=loc
 let ref=live?nowIndex:day*24+hour,dt=data[0][ref].time
 $('now').textContent=(live?'Current hour':'Archive')+' · '+label(dt.slice(0,10))+' · '+dt.slice(11)
-$('summary').innerHTML=table(['Location','Conditions','Wind kn','Gust kn','Waves m','Swell m / s','Level m','Rain %','Best 2 h · AWST'],ids.map(i=>{
+$('summary').innerHTML=table(['Location','Conditions',`Wind ${u.wind}`,`Gust ${u.wind}`,`Waves ${u.height}`,`Swell ${u.height} / s`,`Level ${u.height}`,`Rain ${u.rain}`,'Chance %','Best 2 h · AWST'],ids.map(i=>{
 let r=data[i][ref],w=windows[i]
-return line([button(i),chip(r),dir(r.wind_direction_10m)+' '+fmt(r.wind_speed_10m),fmt(r.wind_gusts_10m),fmt(r.wave_height,2),fmt(r.swell_wave_height,2)+' / '+fmt(r.swell_wave_period),fmt(r.sea_level_height_msl,2)+' '+r.trend,fmt(r.precipitation_probability,0),w?`<button class=name onclick="selectSite(${i},${w.j})">${w.text}</button>`:'—'],'td',i===loc?'pick':'')}))
+return line([button(i),chip(r),dir(r.wind_direction_10m)+' '+display('wind_speed_10m',r.wind_speed_10m),display('wind_gusts_10m',r.wind_gusts_10m),display('wave_height',r.wave_height),display('swell_wave_height',r.swell_wave_height)+' / '+fmt(r.swell_wave_period),display('sea_level_height_msl',r.sea_level_height_msl)+' '+r.trend,display('precipitation',r.precipitation),fmt(r.precipitation_probability,0),w?`<button class=name onclick="selectSite(${i},${w.j})">${w.text}</button>`:'—'],'td',i===loc?'pick':'')}))
 let top=ids.filter(i=>windows[i]).sort((a,b)=>windows[a].score-windows[b].score)[0]
 $('shortlist').textContent=!live?'Historical view only. Refresh to obtain a current outlook.':top===undefined?'No two full lighter daylight hours found in the next 48 hours with available data.':'Lowest combined wind, gust, wave and rain index · '+P[top][0]+' · '+windows[top].text+' AWST. Check official warnings and the actual site first.'
 $('dates').innerHTML=days.map((d,i)=>`<button class="${day===i?'on':''}" onclick="day=${i};draw()">${label(d)}</button>`).join('')
@@ -71,32 +100,49 @@ let field=$('metric').value
 $('key').innerHTML=field==='fit'?names.map((n,i)=>`<span class="chip g${i}">${symbols[i]} ${n}</span>`).join(''):'<small>Darker blue indicates a higher value. Grey indicates missing data.</small>'
 let hours=Array.from({length:24},(_,h)=>pad(h))
 $('heat').innerHTML=table(['Place',...hours],ids.map(i=>line([button(i),...hours.map((h,k)=>{
-let r=data[i][24*day+k],v=r[field],is=field==='fit',m=field==='sea_level_height_msl'?0.5+v/2:v/({wind_speed_10m:30,wind_gusts_10m:40,wave_height:3,precipitation_probability:100}[field]||1),color=is||!ok(v)?'':`background:hsl(192 54% ${96-64*Math.min(1,Math.max(m,0))}%);color:${m>.58?'white':'#16384a'}`,txt=is?symbols[v]:fmt(v,field.includes('level')?2:field==='wave_height'?1:0)
+let r=data[i][24*day+k],v=r[field],is=field==='fit',m=field==='sea_level_height_msl'?0.5+v/2:v/({wind_speed_10m:30,wind_gusts_10m:40,wave_height:3,precipitation:3,precipitation_probability:100}[field]||1),color=is||!ok(v)?'':`background:hsl(192 54% ${96-64*Math.min(1,Math.max(m,0))}%);color:${m>.58?'white':'#16384a'}`,txt=is?symbols[v]:display(field,v)
 return `<button style="${color}" class="g${is?v:0} ${i===loc&&k===hour?'mark':''}" title="${P[i][0]} ${h}:00 · ${names[r.fit]} · ${r.why}" onclick="selectSite(${i},${day*24+k})">${txt}</button>`})])))
 let rows=data[loc].slice(day*24,day*24+24),r=rows[hour],p=P[loc]
 $('site').textContent=p[0]+' · '+label(days[day])
 $('sun').textContent=p[4]+'  /  Sunrise '+(r.rise||'—')+'  ·  Sunset '+(r.set||'—')+'  ·  All times AWST'
-$('cards').innerHTML=`<strong>${r.time.slice(11)}</strong> &nbsp; ${chip(r)} &nbsp; ${r.why} &nbsp;·&nbsp; ${dir(r.wind_direction_10m)} ${fmt(r.wind_speed_10m)} kn, gust ${fmt(r.wind_gusts_10m)} kn &nbsp;·&nbsp; Waves ${fmt(r.wave_height,2)} m &nbsp;·&nbsp; Level ${fmt(r.sea_level_height_msl,2)} m ${r.trend} &nbsp;·&nbsp; Sea ${fmt(r.sea_surface_temperature)} °C`
-$('charts').innerHTML=plot(rows,'Wind & gusts · kn','wind_speed_10m','wind_gusts_10m')+plot(rows,'Waves & swell · m','wave_height','swell_wave_height')+plot(rows,'Sea level · m MSL','sea_level_height_msl')
+$('cards').innerHTML=`<strong>${r.time.slice(11)}</strong> &nbsp; ${chip(r)} &nbsp; ${r.why} &nbsp;·&nbsp; ${dir(r.wind_direction_10m)} ${display('wind_speed_10m',r.wind_speed_10m)} ${u.wind}, gust ${display('wind_gusts_10m',r.wind_gusts_10m)} ${u.wind} &nbsp;·&nbsp; Waves ${display('wave_height',r.wave_height)} ${u.height} &nbsp;·&nbsp; Level ${display('sea_level_height_msl',r.sea_level_height_msl)} ${u.height} ${r.trend} &nbsp;·&nbsp; Sea ${display('sea_surface_temperature',r.sea_surface_temperature)} ${u.temp} &nbsp;·&nbsp; Rain ${display("precipitation",r.precipitation)} ${u.rain} (${fmt(r.precipitation_probability,0)}%)`
+$('charts').innerHTML=plot(rows,'Wind & gusts · '+u.wind,'wind_speed_10m','wind_gusts_10m')+plot(rows,'Waves & swell · '+u.height,'wave_height','swell_wave_height')+plot(rows,'Sea level · '+u.height+' MSL','sea_level_height_msl')+
+plot(rows,'Rain chance · %','precipitation_probability')+
+plot(rows,'Rainfall · '+u.rain,'precipitation')+
+plot(rows,'Air & sea · '+u.temp,'temperature_2m','sea_surface_temperature')
 let sandy=[1,4,8,9,10,13].includes(loc),weed=[0,3,11,12].includes(loc)
 $('tactic').innerHTML='<b>Guide idea for suitable daylight conditions</b> · '+(sandy?'Try sand whiting with a small running sinker, #10 hook and a thin prawn strip on clean sand. Start close and pause between short pulls.':weed?'Try herring over a sand and weed edge. Set a #8 prawn bait 60 cm under a float. Shorten the drop if it catches weed.':'At a permitted railed spot, try herring on a #8 prawn bait below a float. If blowfish take over, stop berley and try a small moving metal lure with a clear casting area.')
 let coords=i=>{let a=feeds[i]?.[loc];if(!a)return 'unavailable';let same=feeds[i].filter(x=>x.latitude===a.latitude&&x.longitude===a.longitude).length;return fmt(a.latitude,3)+', '+fmt(a.longitude,3)+(same>1?' (shared by '+same+' sites)':'')}
 $('grid').textContent=p[0]+' · '+days[day]+' · Requested '+p[1]+', '+p[2]+' · Returned weather grid '+coords(0)+' · Marine grid '+coords(1)
-$('raw').innerHTML=table(['AWST','Rating',...Object.values(cols)],rows.map((r,j)=>line([r.time.slice(11),chip(r),...Object.keys(cols).map(k=>r[k]??'—')],'td',j===hour?'pick':'')))
+$('raw').innerHTML=table(['AWST','Rating',...Object.keys(cols).map(heading)],rows.map((r,j)=>line([r.time.slice(11),chip(r),...Object.keys(cols).map(k=>group[k]?display(k,r[k]):r[k]??'—')],'td',j===hour?'pick':'')))
 $('links').innerHTML=U.map((u,i)=>`<a target=_blank href="${u}">${i?'Marine':'Weather'} API · rolling JSON ↗</a>`).join('')+'<button onclick="savefile(JSON.stringify({retrievedUTC:new Date(stamp),places:P,urls:U,feeds},null,1),\'json\')">Save source snapshot</button>'
 }
 function plot(rows,title,k,l){
+rows=rows.map(r=>({...r,[k]:convert(k,r[k]),...(l?{[l]:convert(l,r[l])}:{})}))
 let series=[k,l].filter(Boolean),vals=rows.flatMap(r=>series.map(s=>r[s])).filter(ok)
 if(!vals.length)return '<div class=plot><h3>'+title+'</h3>Unavailable</div>'
-let min=l?0:Math.min(...vals)-.03,max=Math.max(...vals,min+.05),x=i=>43+12.5*i,y=v=>126-(v-min)*110/(max-min),s=''
-for(let j=0;j<3;j++){let v=min+(max-min)*j/2;s+=`<path d="M43 ${y(v)} H331" stroke="#d5e2e2"/><text x="38" text-anchor="end" y="${y(v)+4}">${fmt(v,max>8?0:2)}</text>`}
+let floating=['height','temp'].includes(group[k])&&k!=='wave_height'
+let span=Math.max(...vals)-Math.min(...vals),margin=Math.max(span*.09,group[k]==='temp'?.5:.03)
+let min=floating?Math.min(...vals)-margin:0
+let max=k==='precipitation_probability'?100:Math.max(...vals)+(floating?margin:0)
+let precision=digits(k)
+if(max===0)max=convert(k,k==='precipitation'?1:2)
+if(k==='precipitation'&&u.rain==='in')max=Math.max(max,.004)
+let x=i=>48+12.5*i,y=v=>126-(v-min)*110/(max-min),s=''
+for(let j=0;j<3;j++){let v=min+(max-min)*j/2;s+=`<path d="M48 ${y(v)} H336" stroke="#d5e2e2"/><text x="38" text-anchor="end" y="${y(v)+4}">${fmt(v,precision)}</text>`}
 for(let i of [0,4,8,12,16,20,23])s+=`<text x="${x(i)}" text-anchor="middle" y="146">${pad(i)}</text>`
 s+=`<path stroke="#718c96" stroke-dasharray="3,3" d="M${x(hour)} 12 V130"/>`
-series.forEach((key,j)=>{let path='',prev=false,col=j?'#bb6118':'#007975';rows.forEach((r,i)=>{let v=r[key];if(ok(v)){path+=(prev?'L':'M')+x(i)+' '+y(v)+' ';s+=`<circle cx="${x(i)}" cy="${y(v)}" r="${i===hour?4:1.7}" fill="${col}"><meta name="apple-mobile-web-app-title" content="Shoreline"><meta name="theme-color" content="#0c3445"><meta name="robots" content="noindex"><title>${pad(i)}:00 · ${v}</title></circle>`}prev=ok(v)});s+=`<path fill="none" stroke="${col}" stroke-width="2.3" d="${path}"/>`})
-return `<div class=plot><h3>${title}</h3><svg viewBox="0 0 350 155" role=img aria-label="${title}">${s}</svg><small style="color:#007975">${cols[k]} · ${fmt(rows[hour][k],2)}</small> ${l?'<small style="color:#a45011"> / '+cols[l]+' · '+fmt(rows[hour][l],2)+'</small>':''}</div>`
+series.forEach((key,j)=>{let path='',prev=false,col=j?'#bb6118':'#007975';rows.forEach((r,i)=>{let v=r[key];if(ok(v)){path+=(prev?'L':'M')+x(i)+' '+y(v)+' ';s+=`<circle cx="${x(i)}" cy="${y(v)}" r="${i===hour?4:1.7}" fill="${col}"><title>${pad(i)}:00 · ${heading(key)} ${fmt(v,digits(key))}</title></circle>`}prev=ok(v)});s+=`<path fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" d="${path}"/>`})
+return `<div class=plot><h3>${title}</h3><svg onclick="inspectHour(event)" viewBox="0 0 350 155" role=img aria-label="${title}">${s}</svg><small style="color:#007975">${heading(k)} · ${fmt(rows[hour][k],digits(k))}</small> ${l?'<small style="color:#a45011"> / '+heading(l)+' · '+fmt(rows[hour][l],digits(l))+'</small>':''}</div>`
+}
+function inspectHour(e){
+ let svg=e.currentTarget,pt=svg.createSVGPoint()
+ pt.x=e.clientX;pt.y=e.clientY
+ hour=Math.max(0,Math.min(23,Math.round((pt.matrixTransform(svg.getScreenCTM().inverse()).x-48)/12.5)))
+ draw()
 }
 function savefile(str,ext){let a=document.createElement('a');a.download='Shoreline-'+days[0]+'.'+ext;a.href=URL.createObjectURL(new Blob([str],{type:ext==='csv'?'text/csv':'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
-function download(){let v=[['place','region','AWST','rating','reason','sunrise','sunset','level_trend',...Object.keys(cols)],...data.flatMap((rows,i)=>rows.map(r=>[P[i][0],P[i][3],r.time,names[r.fit],r.why,r.rise,r.set,r.trend,...Object.keys(cols).map(k=>r[k])]))];savefile(v.map(row=>row.map(t=>'"'+String(t??'').replaceAll('"','""')+'"').join(',')).join('\r\n'),'csv')}
+function download(){let v=[['place','region','AWST','rating','reason','sunrise','sunset','level_trend',...Object.keys(cols).map(k=>group[k]?k+' ['+u[group[k]]+']':k)],...data.flatMap((rows,i)=>rows.map(r=>[P[i][0],P[i][3],r.time,names[r.fit],r.why,r.rise,r.set,r.trend,...Object.keys(cols).map(k=>group[k]?(ok(r[k])?display(k,r[k]):''):r[k])]))];savefile(v.map(row=>row.map(t=>'"'+String(t??'').replaceAll('"','""')+'"').join(',')).join('\r\n'),'csv')}
 async function load(initial=false){
 if(loading)return;loading=true;$('out').hidden=true;$('refresh').disabled=true;$('status').textContent='Fetching both forecasts…';$('error').innerHTML=''
 try{
