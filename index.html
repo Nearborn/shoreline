@@ -12,8 +12,8 @@
 .plot svg{cursor:crosshair;touch-action:pan-y}
 @media(max-width:650px){#units{display:grid;grid-template-columns:1fr 1fr;gap:10px}#units label{flex-direction:column;align-items:start;gap:3px}#units strong{grid-column:1/-1}#units select{width:100%;font-size:16px}}
 #planner,#tactic{background:#eaf6f2;padding:15px;border-radius:12px;margin:14px 0}#target{max-width:100%;font-size:16px}#tactic h2{margin-top:6px;color:#00665f}#tactic p,#study p{margin:9px 0;font-size:14px}details{padding:10px 0;border-top:1px solid #c1d9d5}summary{cursor:pointer;color:#075b5b;font-weight:700;font-size:14px}#tactic button{margin-top:8px}.scroll{overscroll-behavior-x:contain}#spot{max-width:100%}
-</style>
-<header><div class="wrap bar"><div><div class=logo>SHORELINE 2.1 &nbsp; / &nbsp; WESTERN AUSTRALIA</div><h1>Perth fishing outlook</h1><p>14 shore locations &nbsp;·&nbsp; 5 days &nbsp;·&nbsp; Hourly in AWST</p><p id=status role=status>Fetching coastal forecasts…</p></div><button id=refresh onclick="load()">↻ Refresh data</button></div></header>
+#water button{min-height:44px;margin:3px 0;white-space:normal;max-width:100%}#choices button{background:#fff;color:#104854;border:1px solid #428487}#choices [aria-pressed=true]{background:#075b5b;color:white}#choices [aria-pressed=true]::before{content:"✓ "}#resetCues:disabled{opacity:.55}#tactic.stop{background:#ffebde;color:#862808}</style>
+<header><div class="wrap bar"><div><div class=logo>SHORELINE 2.2 &nbsp; / &nbsp; WESTERN AUSTRALIA</div><h1>Perth fishing outlook</h1><p>14 shore locations &nbsp;·&nbsp; 5 days &nbsp;·&nbsp; Hourly in AWST</p><p id=status role=status>Fetching coastal forecasts…</p></div><button id=refresh onclick="load()">↻ Refresh data</button></div></header>
 <main><aside class="guide"><svg viewBox="0 0 36 32" fill="none" stroke="#006763" stroke-width="2" aria-hidden="true"><path d="M18 7 Q11 2 2 4V27 Q11 25 18 30 Q25 25 34 27V4 Q25 2 18 7V30"/><path d="M6 11L14 13M6 17L14 19M22 13L30 11M22 19L30 17"/></svg><div><strong>Family shore fishing · Perth to Lancelin</strong><p>32 pages · Third edition · Locations, rigs, fish ID, blowfish tips and a catch diary. <a href="./Mindarie_Shore_Fishing.pdf?v=3" download>Save PDF ↓</a></p></div><a class="open" href="./Mindarie_Shore_Fishing.pdf?v=3" target="_blank" rel="noopener">Open fishing guide ↗</a></aside><div class=alert><b>Check marine warnings before leaving.</b> These are regional model estimates. Even a light wind can coincide with dangerous waves. No automatic warning or access checks. Locations marked Hold are excluded from trip suggestions. With children, avoid exposed rocks and breakwaters. &nbsp; <a href="https://www.bom.gov.au/wa/forecasts/perth-waters.shtml" target=_blank>Perth Local Waters ↗</a> · <a href="https://www.bom.gov.au/wa/forecasts/lancelin-coast.shtml" target=_blank>Lancelin Coast ↗</a></div>
 <noscript>Open this file in a browser with JavaScript enabled.</noscript><div id=error role=alert></div>
 <div id=out hidden>
@@ -25,7 +25,7 @@
 </div><nav class=nav><a href="#compare">Current hour</a><a href="#forecast">Hourly outlook</a><a href="#detail">Charts</a><a href="#data">Source values</a><a href="#method">How it works</a></nav>
 <div id=planner><div class=bar><label for=target><b>What would you like to catch?</b></label><select id=target onchange="draw()"></select></div><p class=sub>Choose a fish to compare trips, or keep the easiest weather window. Tap a time in the table for your plan. Check access first.</p></div><section id=compare><div class=bar><h2 id=now></h2><select aria-label="Coast filter" id=region onchange="draw()"><option value="">Whole coast</option><option>NOR</option><option>SOR</option></select></div><p class=sub>North to south · Select a place for its charts. Two-hour windows start on the next full hour or later, across the five displayed dates.</p><div class=tip id=shortlist></div><div class=scroll id=summary></div></section>
 <section id=forecast><div class=bar><h2>All 24 hours</h2><select id=metric aria-label="Heatmap measure" onchange="draw()"><option value="fit">Shore conditions</option><option value="wind_speed_10m">Wind · kn</option><option value="wind_gusts_10m">Gust · kn</option><option value="wave_height">Waves · m</option><option value="precipitation">Rain · mm</option><option value="precipitation_probability">Rain chance · %</option><option value="sea_level_height_msl">Sea level · m</option></select></div><div class=days id=dates></div><p class=sub>Pick an hour to inspect it below. Earlier hours are model values, not recorded observations. Scroll sideways on small screens.</p><div id=key class=legend></div><div class=scroll id=heat></div></section>
-<section id=detail><div class=bar><h2 id=site></h2><select id=spot aria-label="Chart location" onchange="loc=+this.value;draw()"></select></div><p class=sub id=sun></p><div id=access class=alert></div><div id=cards class=tip></div><div id=tactic></div><p class=sub style="margin-top:12px">Tap a chart to inspect an hour. A flat zero line means none forecast. Gaps indicate missing values.</p><div class=plots id=charts></div></section>
+<section id=detail><div class=bar><h2 id=site></h2><select id=spot aria-label="Chart location" onchange="loc=+this.value;draw()"></select></div><p class=sub id=sun></p><div id=access class=alert></div><div id=cards class=tip></div><details id=water><summary id=scenario>I’m at the water</summary><p class=sub>Choose what you see. Only this plan changes. Switching place or hour clears your choices. The forecast stays the same.</p><div id=choices></div><button id=resetCues onclick="clearCues();showPlan(loc,day*24+hour)">Clear observations</button></details><div id=tactic aria-live=polite></div><p class=sub style="margin-top:12px">Tap a chart to inspect an hour. A flat zero line means none forecast. Gaps indicate missing values.</p><div class=plots id=charts></div></section>
 <section id=data><div class=bar><h2>Hourly values in selected units</h2><button onclick="download()">Export all 1,680 rows · CSV</button></div><div class=sub id=grid></div><div class="scroll inputs" id=raw></div><div id=links class=links></div></section>
 <section><details><summary>Learn the rigs and species · available in poor weather too</summary><p class=sub>Reference only. Some species require a confirmed habitat or visible passing school.</p><p><a href="./Mindarie_Shore_Fishing.pdf?v=3#page=25" target="_blank" rel="noopener">25 · Metro beaches ↗</a></p><p><a href="./Mindarie_Shore_Fishing.pdf?v=3#page=26" target="_blank" rel="noopener">26 · South of the river ↗</a></p><p><a href="./Mindarie_Shore_Fishing.pdf?v=3#page=27" target="_blank" rel="noopener">27 · Changing conditions ↗</a></p><p><a href="./Mindarie_Shore_Fishing.pdf?v=3#page=28" target="_blank" rel="noopener">28 · E · One-hook paternoster ↗</a></p><p><a href="./Mindarie_Shore_Fishing.pdf?v=3#page=29" target="_blank" rel="noopener">29 · F · Unweighted bait ↗</a></p><p><a href="./Mindarie_Shore_Fishing.pdf?v=3#page=30" target="_blank" rel="noopener">30 · G · Weighted float ↗</a></p><p><a href="./Mindarie_Shore_Fishing.pdf?v=3#page=31" target="_blank" rel="noopener">31 · Leatherjackets and yellowfin whiting ↗</a></p><p><a href="./Mindarie_Shore_Fishing.pdf?v=3#page=32" target="_blank" rel="noopener">32 · Family session checklist ↗</a></p><div id=study></div></details></section><section id=method><p>Targets are conditional ideas based on habitat, season and light. Selected species favour compatible features, the first and last two full daylight hours for low-light feeders, winter skippy and rising water over sand. Weather breaks ties. Automatic mode chooses easier weather first. Salmon runs and yellowfin flats require local confirmation. Find both under Learn the rigs and species. Check access and local conditions. No catch reports or odds.</p><h2>How to read the outlook</h2><div class=method>
 <p><b>What it measures.</b> This compares the effort of light shore fishing with family gear. The ratings are planning rules, not verified safety limits, catch probabilities or reports of fish biting. The current row uses this hour’s model point. Adjacent sites may share cells. Shelter, surf, weed, rips, visibility and access require a local check.</p>
@@ -134,7 +134,11 @@ function ranked(i,j,obs=[]){
   if(k===6)pts--
   if(k===7)pts-=2
   if(k===3&&!c.low)pts--
-  // OBS_RANK
+  if(obs.includes('sand')&&k===1){pts+=5;why.push('Clean sand gives you a bottom lane.')}
+  if(obs.includes('weed')&&k===4&&!obs.includes('foul')){pts+=6;why.push('A visible weed edge gives the jig a search line.')}
+  if(obs.includes('bait')&&(k===0||k===3)){pts+=7;why.push('Scattering bait is a reason to try higher in the water.')}
+  if(obs.includes('blow')&&k===0)pts+=12
+  if(obs.includes('foul')&&k===0)pts+=6
   return {k,pts,why}
  }).sort((x,y)=>y.pts-x.pts)
 }
@@ -176,9 +180,32 @@ const cast=[
  'Aim for sand alongside rubble, with a clear route back.',
  'Present the bait just ahead of surface fish, away from birds.',
  'Place the bait in the nearest clear sand hole.']
+const cues={unsafe:'Surge, unsafe footing or lost control',birds:'Birds or people in range',sand:'Clean sand',weed:'Weed edge',bait:'Baitfish jumping',blow:'Blowies',drift:'Line drifting',foul:'Weed on hook',follow:'Fish following',quiet:'No bites'}
+let cueKey=''
+$('choices').innerHTML=Object.entries(cues).map(([id,name])=>'<button type="button" value="'+id+'" aria-pressed="false">'+name+'</button>').join(' ')
+function clearCues(){
+ for(const b of $('choices').children)b.setAttribute('aria-pressed','false')
+}
+$('choices').onclick=e=>{
+ const b=e.target
+ if(b.tagName!=='BUTTON')return
+ b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='false')
+ showPlan(loc,day*24+hour)
+}
+function observe(i,j){
+ const id=i+'/'+data[i][j].time
+ if(id!==cueKey){clearCues();cueKey=id}
+ const obs=Array.from($('choices').children).filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.value)
+ $('scenario').textContent=(live&&j===nowIndex?'I’m at the water':'Practise for this hour')+' · '+(obs.length||'optional')
+ $('resetCues').disabled=!obs.length
+ return obs
+}
 function showPlan(i,j){
  const pref=+$('target').value,box=$('tactic'),w=windows[i],r=data[i][j]
- let obs=[] // OBS_INPUT
+ let obs=observe(i,j),has=x=>obs.includes(x)
+ box.classList.toggle('stop',has('unsafe')||has('birds'))
+ if(has('unsafe')){box.innerHTML='<b>Stop fishing and move back to safe ground.</b><p>Keep the child with you. Leave gear behind if necessary. End the session regardless of the forecast.</p>';return}
+ if(has('birds')){box.innerHTML='<b>Do not cast.</b><p>Wait until the entire casting and retrieve path is clear of people and birds. Never cast into feeding birds.</p>';return}
  const why=reason(i,j)
  const other=w&&w.j!==j?'<button onclick="selectSite('+i+','+w.j+')">View '+w.text+' →</button>':''
  if(why||!eligible(i)){box.innerHTML='<b>Session unavailable</b><p>'+(why||'Outside the pilot locations.')+' Compare other daylight windows.</p>'+other;return}
@@ -189,7 +216,16 @@ function showPlan(i,j){
  if(k===0&&[1,3,4,8,9,10,13].includes(i))angle='Try a short cast just beyond visible fish over sand. Keep the float out of weed.'
  if(k===2&&[5,6,7,12].includes(i))angle='From behind a permitted rail, lower beside shade with a clear path back. Retrieve before it drifts under piles.'
  if(c.breeze)angle+=' Shorten the cast if the breeze bows the line. Stop if control slips.'
- // OBS_METHOD
+ if(has('blow')){
+  if(k===0){labelRig='C';method='Stop berley and put bait away. An adult can wind a small single-hook metal slice steadily through open water.';angle='Cast short only with a clear lane. Check the weight against your rod.';adjust='If blowies persist, try a different permitted spot or finish. '+guide(15)}
+  else if(![3,4].includes(k)){box.innerHTML='<b>Blowies taking your bait?</b><p>Stop berley. Rest the bait rig and try a moving lure for herring in clear space, or finish here. '+guide(15)+'</p><button onclick="autoTarget()">Try herring instead</button>';return}
+  else adjust='Stop berley. '+adjust
+ }else if(has('bait')&&k===0){labelRig='A';method='Start with a pea-sized prawn on #8 under a float. Shorten the drop to 30 cm and let it drift past the flicks.'}
+ if(has('foul'))adjust='Retrieve and clear the weed. '+([1,5,7].includes(k)?'Move to an open sand patch.':k===4?'Shorten the jig’s fall.':labelRig==='C'?'Start winding immediately.':'Shorten the float drop over weed.')+' If weed fills the lane, pack up.'
+ else if(has('drift'))adjust='Shorten the cast and lower the rod tip. '+([1,5,7].includes(k)?'If the bait still slides, add one size of sinker within the rod rating. ':'')+'Stop if you cannot control the line.'
+ else if(has('follow'))adjust=k===4?'Pause a little longer above the weed. Lift gently on weight.':labelRig==='C'?'Vary the retrieve speed once. Keep the line tight.':'Try a smaller bait with the hook point exposed. Keep the same leader near cover.'
+ else if(has('quiet'))adjust='Try a different lane for a few casts. Change just one thing, then check the bait and line. '+guide(27)
+ if(obs.length)adjust+=' <small>Using your observations here only. Test one change at a time.</small>'
  box.innerHTML='<div class="bar"><b>'+r.time.slice(11)+'–'+pad(j%24+2)+':00 · '+(j===nowIndex?'Current hour + next':'Two-hour plan')+'</b><small>'+f.scope+'</small></div><h2>'+f.species+' · '+labelRig+'</h2>'+
  '<p><b>Look for</b> · '+f.look_for+'. '+pick.why.join(' ')+'</p><p><b>First cast</b> · '+method+' '+angle+'</p><p><b>Then</b> · '+adjust+'</p>'+
  (backup?'<p><b>Alternative</b> · '+tag[backup.k]+' if you find '+fish[backup.k].look_for.toLowerCase()+'.</p>':'')+
